@@ -1,14 +1,22 @@
 #pragma once
-#include <cstdint>
+
+#include "afterlight/engine/math/Math.hpp"
+
 namespace afterlight {
+
 class Renderer {
 public:
   virtual ~Renderer() = default;
-  virtual bool initialize(void*) = 0;
+  virtual bool initialize(void* nativeWindow) = 0;
   virtual void beginFrame() = 0;
-  virtual void clear(std::uint8_t, std::uint8_t, std::uint8_t, std::uint8_t) = 0;
+  virtual void clear(Color color) = 0;
+  virtual void fillRect(Rect rectangle, Color color) = 0;
+  virtual void drawRect(Rect rectangle, Color color) = 0;
+  virtual void drawLine(Vec2 from, Vec2 to, Color color) = 0;
   virtual void present() = 0;
   virtual void shutdown() = 0;
 };
+
 Renderer* createSDLRenderer();
-}
+
+} // namespace afterlight

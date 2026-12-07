@@ -11,17 +11,21 @@
 - [ ] Implement browser event-loop integration
 
 ## Milestone 1 — Engine
+- [x] 480×270 logical render presentation and letterboxing
+- [x] Platform-neutral keyboard input abstraction
+- [x] Camera follow and world-bound clamping
+- [x] Basic entity storage and AABB collision
+- [x] First primitive-rendered test environment
 - [ ] Resource manager and image loading
-- [ ] Pixel-perfect viewport and camera
 - [ ] Sprite rendering and animation
-- [ ] Keyboard/controller/touch input
+- [ ] Controller/touch input
 - [ ] Audio playback
-- [ ] Tilemap, collision and triggers
+- [ ] Tilemap, collision layers and triggers
 - [ ] Debug overlay
 
 ## Milestone 2 — Exploration
-- [ ] Player entity and animations
-- [ ] Top-down and side-view movement
+- [x] Initial player movement in top-down mode
+- [ ] Side-view movement and platform physics
 - [ ] Scene transitions
 - [ ] NPC interaction and dialogue
 
@@ -36,7 +40,7 @@
 - [ ] Versioned save system
 
 ## Milestone 5 — First chapter
-- [ ] The Hollow
+- [ ] The Hollow (production-quality art and map)
 - [ ] Initial cast and dialogue
 - [ ] Encounters and one boss
 - [ ] Music, sound and chapter ending
