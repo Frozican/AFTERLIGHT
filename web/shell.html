@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#080c11">
+  <meta name="description" content="AFTERLIGHT — an original dark fantasy exploration RPG.">
+  <title>AFTERLIGHT</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #080c11; color: #e7dec9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 18px; }
+    main { width: min(100%, 1100px); }
+    header { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:12px; }
+    h1 { margin:0; letter-spacing:.22em; font-size:clamp(20px,4vw,30px); }
+    header span { color:#9b988d; font-size:12px; }
+    #game-frame { position:relative; border:1px solid #554f45; background:#05080c; box-shadow:0 18px 70px #0009; }
+    canvas { display:block; width:100%; height:auto; aspect-ratio:16/9; outline:none; image-rendering:pixelated; }
+    #status { position:absolute; inset:0; display:grid; place-items:center; color:#d8cbb1; background:#080c11; pointer-events:none; }
+    #status.hidden { display:none; }
+    footer { display:flex; justify-content:space-between; gap:12px; color:#89877f; font-size:12px; padding-top:10px; }
+    #touch { display:none; justify-content:space-between; align-items:end; gap:18px; padding:14px 4px 0; user-select:none; touch-action:none; }
+    .pad { display:grid; grid-template-columns:repeat(3,48px); grid-template-rows:repeat(2,44px); gap:5px; }
+    .pad button, .action button { border:1px solid #6c6254; background:#1b2228dd; color:#eee2c9; border-radius:8px; font-size:19px; min-width:44px; min-height:42px; touch-action:none; }
+    .pad [data-key="w"] { grid-column:2; }
+    .pad [data-key="a"] { grid-column:1; grid-row:2; }
+    .pad [data-key="s"] { grid-column:2; grid-row:2; }
+    .pad [data-key="d"] { grid-column:3; grid-row:2; }
+    .action { display:flex; gap:8px; }
+    .action button { min-width:66px; font-size:12px; }
+    @media (pointer:coarse) { #touch { display:flex; } footer .desktop { display:none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>AFTERLIGHT</h1><span>THE HOLLOW · PROTOTYPE</span></header>
+    <div id="game-frame">
+      <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+      <div id="status">Loading AFTERLIGHT…</div>
+    </div>
+    <div id="touch" aria-label="Touch controls">
+      <div class="pad">
+        <button data-key="w" aria-label="Up">▲</button>
+        <button data-key="a" aria-label="Left">◀</button>
+        <button data-key="s" aria-label="Down">▼</button>
+        <button data-key="d" aria-label="Right">▶</button>
+      </div>
+      <div class="action">
+        <button data-key="e">TALK / OK</button>
+        <button data-key="shift">RUN</button>
+      </div>
+    </div>
+    <footer><span class="desktop">Move: WASD / Arrows · Talk: E · Run: Shift · Quit: Esc</span><span>Browser build · WebAssembly</span></footer>
+  </main>
+  <script>
+    const status = document.getElementById('status');
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      print: (text) => console.log(text),
+      printErr: (text) => console.error(text),
+      setStatus: (text) => { if (text) { status.textContent = text; status.classList.remove('hidden'); } else status.classList.add('hidden'); },
+      onRuntimeInitialized: () => status.classList.add('hidden')
+    };
+    document.querySelectorAll('#touch button').forEach((button) => {
+      const key = button.dataset.key;
+      const map = { w:['w','KeyW'], a:['a','KeyA'], s:['s','KeyS'], d:['d','KeyD'], e:['e','KeyE'], shift:['Shift','ShiftLeft'] };
+      const [value, code] = map[key];
+      const send = (type) => {
+        window.dispatchEvent(new KeyboardEvent(type, { key:value, code, bubbles:true }));
+      };
+      button.addEventListener('pointerdown', (event) => { event.preventDefault(); button.setPointerCapture(event.pointerId); send('keydown'); });
+      const release = (event) => { event.preventDefault(); send('keyup'); };
+      button.addEventListener('pointerup', release);
+      button.addEventListener('pointercancel', release);
+      button.addEventListener('lostpointercapture', release);
+    });
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

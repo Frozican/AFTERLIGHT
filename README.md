@@ -2,34 +2,29 @@
 
 An original dark, hybrid-perspective 2D RPG built in C++20 with SDL3 — no game engine.
 
-## Current playable foundation
+## Current prototype
 
-The current native build contains a first **The Hollow** test scene:
-- 480×270 logical resolution with letterboxing and pixel-friendly rendering
-- WASD / arrow-key movement
+The native and browser builds share the first **The Hollow** exploration scene:
+- 480×270 logical resolution with letterboxing
+- WASD / arrow-key movement and Shift to run
 - camera follow with world-bound clamping
 - basic axis-separated solid collision
-- a small hand-built environment made from renderer primitives
+- a hand-built ruined settlement with water, foliage and lanterns
+- Morrow, the first NPC, with a short multi-line conversation
 - fixed 60 Hz simulation with render interpolation
 
-This is an engine prototype, not a finished game chapter. Art assets, animation, audio, dialogue, combat, saving and browser event-loop integration are still in development.
+The scene is an engine/gameplay prototype, not a finished chapter. Production pixel art, sprite animation, music, combat, saving and the rest of the story are still in development.
 
 ## Targets
 
 - Windows x64
 - Linux x86_64
 - Linux ARM64 / AArch64 (including Raspberry Pi 4, subject to driver testing)
-- Browser via Emscripten/WebAssembly (not yet a verified runnable target)
+- Browser via Emscripten/WebAssembly and WebGL2 (CI build/deployment workflow included)
 
-## Technology
+Native targets require CMake 3.24+, a C++20 compiler and SDL3 development files. The browser build fetches the pinned SDL3 source through CMake FetchContent.
 
-- C++20
-- CMake 3.24+
-- SDL3
-
-## Build
-
-Install a C++20 compiler, CMake 3.24+ and the SDL3 development package, then:
+## Build — native
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -38,8 +33,29 @@ cmake --build build --config Release
 
 Run `build/afterlight` (or `build/Release/afterlight.exe` on a multi-configuration Windows generator).
 
-Controls:
-- **WASD / Arrow keys:** Move
-- **Escape:** Quit
+## Build — browser
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PLATFORM_SUPPORT.md](docs/PLATFORM_SUPPORT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Install the Emscripten SDK and activate its environment, then:
+
+```sh
+emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release
+cmake --build build-web --parallel
+```
+
+Open `build-web/afterlight.html` through a local HTTP server. The web shell includes touch controls on touch-capable devices.
+
+## GitHub Pages deployment
+
+The workflow at `.github/workflows/deploy-web.yml` builds WebAssembly on pushes to relevant files on `main` and deploys the artifact using GitHub Pages. In repository **Settings → Pages**, set the build and deployment source to **GitHub Actions**. The workflow can also be started manually from the Actions tab.
+
+After a successful deployment, the game is served from the repository's Pages URL.
+
+## Controls
+
+- **WASD / Arrow keys:** Move
+- **Shift:** Run
+- **E / Z / Enter:** Talk / continue dialogue
+- **Touchscreen:** On-screen directional and action buttons
+- **Escape:** Quit native build
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PLATFORM_SUPPORT.md](docs/PLATFORM_SUPPORT.md), [docs/WEB_BUILD.md](docs/WEB_BUILD.md) and [docs/ROADMAP.md](docs/ROADMAP.md).

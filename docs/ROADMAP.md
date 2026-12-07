@@ -8,7 +8,6 @@
 - [x] Architecture/platform docs
 - [ ] Verify Windows/Linux builds
 - [ ] Verify Linux ARM64 build
-- [ ] Implement browser event-loop integration
 
 ## Milestone 1 — Engine
 - [x] 480×270 logical render presentation and letterboxing
@@ -16,18 +15,22 @@
 - [x] Camera follow and world-bound clamping
 - [x] Basic entity storage and AABB collision
 - [x] First primitive-rendered test environment
+- [x] Emscripten browser frame loop
+- [x] WebAssembly build and GitHub Pages deployment workflow
+- [x] Basic touch controls in browser shell
 - [ ] Resource manager and image loading
 - [ ] Sprite rendering and animation
-- [ ] Controller/touch input
+- [ ] Controller/gamepad input
 - [ ] Audio playback
 - [ ] Tilemap, collision layers and triggers
 - [ ] Debug overlay
 
 ## Milestone 2 — Exploration
 - [x] Initial player movement in top-down mode
+- [x] First NPC and multi-line interaction dialogue
 - [ ] Side-view movement and platform physics
 - [ ] Scene transitions
-- [ ] NPC interaction and dialogue
+- [ ] NPC schedules and branching dialogue
 
 ## Milestone 3 — Combat
 - [ ] Combat arena, focus and counters
@@ -47,6 +50,6 @@
 
 ## Milestone 6 — Release
 - [ ] Windows/Linux/ARM64 packaging
-- [ ] Browser deployment
+- [ ] Browser deployment smoke test
 - [ ] Accessibility and input options
 - [ ] Profiling and automated smoke tests

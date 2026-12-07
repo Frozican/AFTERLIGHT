@@ -1,11 +1,27 @@
 cmake_minimum_required(VERSION 3.24)
-project(AFTERLIGHT VERSION 0.2.0 LANGUAGES CXX)
+project(AFTERLIGHT VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(SDL3 CONFIG REQUIRED)
+if(EMSCRIPTEN)
+  include(FetchContent)
+  set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+  set(SDL_STATIC ON CACHE BOOL "" FORCE)
+  set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+  set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+  set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+  set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
+  FetchContent_Declare(SDL3
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+    GIT_TAG release-3.2.10
+    GIT_SHALLOW TRUE
+  )
+  FetchContent_MakeAvailable(SDL3)
+else()
+  find_package(SDL3 CONFIG REQUIRED)
+endif()
 
 add_executable(afterlight
   src/main.cpp
@@ -27,13 +43,12 @@ else()
 endif()
 
 if(EMSCRIPTEN)
-  message(STATUS "Emscripten detected. Browser main-loop integration is not implemented yet.")
   target_link_options(afterlight PRIVATE
-    "-sUSE_SDL=3"
     "-sALLOW_MEMORY_GROWTH=1"
     "-sMIN_WEBGL_VERSION=2"
     "-sMAX_WEBGL_VERSION=2"
-    "-sWASM=1"
+    "-sEXIT_RUNTIME=0"
+    "--shell-file=${CMAKE_SOURCE_DIR}/web/shell.html"
   )
   set_target_properties(afterlight PROPERTIES SUFFIX ".html")
 endif()

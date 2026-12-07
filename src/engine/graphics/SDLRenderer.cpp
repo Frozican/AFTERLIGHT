@@ -1,6 +1,7 @@
 #include "afterlight/engine/graphics/Renderer.hpp"
 #include "afterlight/engine/world/Camera2D.hpp"
 #include <SDL3/SDL.h>
+#include <string>
 
 namespace afterlight {
 
@@ -46,6 +47,13 @@ public:
     if (!renderer_) return;
     SDL_SetRenderDrawColor(renderer_, color.r, color.g, color.b, color.a);
     SDL_RenderLine(renderer_, from.x, from.y, to.x, to.y);
+  }
+
+  void drawText(Vec2 position, std::string_view text, Color color) override {
+    if (!renderer_ || text.empty()) return;
+    SDL_SetRenderDrawColor(renderer_, color.r, color.g, color.b, color.a);
+    const std::string terminated{text};
+    SDL_RenderDebugText(renderer_, position.x, position.y, terminated.c_str());
   }
 
   void present() override {

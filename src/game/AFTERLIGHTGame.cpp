@@ -1,6 +1,9 @@
 #include "afterlight/game/AFTERLIGHTGame.hpp"
 #include "afterlight/engine/graphics/Renderer.hpp"
 #include "afterlight/engine/platform/Platform.hpp"
+#include <array>
+#include <cmath>
+#include <string_view>
 
 namespace afterlight {
 namespace {
@@ -14,6 +17,14 @@ constexpr Color StoneLight{94, 91, 83, 255};
 constexpr Color Foliage{22, 47, 43, 255};
 constexpr Color FoliageLight{37, 70, 55, 255};
 constexpr Color Lantern{245, 177, 91, 255};
+constexpr Color UIFrame{179, 157, 125, 255};
+constexpr Color UIText{231, 222, 201, 255};
+constexpr std::array<std::string_view, 4> MorrowDialogue{
+  "MORROW: You finally woke up.",
+  "MORROW: This place was quieter before you.",
+  "MORROW: The road only looks abandoned.",
+  "MORROW: Try not to trust the lights."
+};
 }
 
 bool AFTERLIGHTGame::initialize() {
@@ -24,11 +35,14 @@ bool AFTERLIGHTGame::initialize() {
     camera_.follow({player->position.x + player->size.x * 0.5F,
                     player->position.y + player->size.y * 0.5F});
   }
-  return playerId_ != 0;
+  return playerId_ != 0 && morrowId_ != 0;
 }
 
 void AFTERLIGHTGame::buildTheHollow() {
   playerId_ = world_.createEntity({465.0F, 268.0F}, {12.0F, 16.0F}, {219, 205, 184, 255});
+
+  // Morrow waits just off the old road.
+  morrowId_ = world_.createEntity({510.0F, 266.0F}, {13.0F, 15.0F}, {128, 157, 157, 255});
 
   // Ruined walls and broken masonry.
   world_.createEntity({250, 145}, {110, 18}, Stone, true);
@@ -40,7 +54,6 @@ void AFTERLIGHTGame::buildTheHollow() {
   world_.createEntity({650, 310}, {130, 16}, Stone, true);
   world_.createEntity({650, 310}, {16, 92}, Stone, true);
 
-  // Clusters of dark trees frame the central path.
   for (int i = 0; i < 9; ++i) {
     const float y = 55.0F + static_cast<float>(i) * 52.0F;
     world_.createEntity({95.0F + static_cast<float>((i % 3) * 24), y}, {34, 30}, Foliage, true);
@@ -50,27 +63,57 @@ void AFTERLIGHTGame::buildTheHollow() {
   world_.createEntity({590, 445}, {54, 42}, FoliageLight, true);
   world_.createEntity({850, 430}, {48, 36}, Foliage, true);
 
-  // Still pools sit beside the old stone road.
   world_.createEntity({565, 155}, {105, 58}, DeepWater, true);
   world_.createEntity({570, 160}, {91, 3}, WaterLight, false);
   world_.createEntity({170, 455}, {90, 42}, DeepWater, true);
   world_.createEntity({176, 460}, {76, 3}, WaterLight, false);
 
-  // Warm points of light; actual lighting and sprite passes come later.
   world_.createEntity({390, 240}, {5, 5}, Lantern, false);
   world_.createEntity({690, 285}, {5, 5}, Lantern, false);
   world_.createEntity({470, 455}, {5, 5}, Lantern, false);
+}
+
+bool AFTERLIGHTGame::playerNearMorrow() const noexcept {
+  const Entity* player = world_.find(playerId_);
+  const Entity* morrow = world_.find(morrowId_);
+  if (!player || !morrow) return false;
+  const Vec2 playerCenter{player->position.x + player->size.x * 0.5F,
+                          player->position.y + player->size.y * 0.5F};
+  const Vec2 morrowCenter{morrow->position.x + morrow->size.x * 0.5F,
+                          morrow->position.y + morrow->size.y * 0.5F};
+  const Vec2 difference = playerCenter - morrowCenter;
+  return difference.x * difference.x + difference.y * difference.y < 42.0F * 42.0F;
+}
+
+void AFTERLIGHTGame::advanceDialogue() noexcept {
+  if (!dialogueOpen_) {
+    dialogueOpen_ = true;
+    dialogueLine_ = 0;
+    return;
+  }
+  if (dialogueLine_ + 1 < MorrowDialogue.size()) {
+    ++dialogueLine_;
+  } else {
+    dialogueOpen_ = false;
+    dialogueLine_ = 0;
+  }
 }
 
 void AFTERLIGHTGame::update(double deltaSeconds, const Platform& platform) {
   Entity* player = world_.find(playerId_);
   if (!player) return;
 
+  if ((platform.isKeyPressed(Key::Interact) || platform.isKeyPressed(Key::Confirm)) && playerNearMorrow()) {
+    advanceDialogue();
+  }
+
   Vec2 direction{};
-  if (platform.isKeyDown(Key::Up)) direction.y -= 1.0F;
-  if (platform.isKeyDown(Key::Down)) direction.y += 1.0F;
-  if (platform.isKeyDown(Key::Left)) direction.x -= 1.0F;
-  if (platform.isKeyDown(Key::Right)) direction.x += 1.0F;
+  if (!dialogueOpen_) {
+    if (platform.isKeyDown(Key::Up)) direction.y -= 1.0F;
+    if (platform.isKeyDown(Key::Down)) direction.y += 1.0F;
+    if (platform.isKeyDown(Key::Left)) direction.x -= 1.0F;
+    if (platform.isKeyDown(Key::Right)) direction.x += 1.0F;
+  }
 
   const float speed = platform.isKeyDown(Key::Run) ? 145.0F : 92.0F;
   world_.move(playerId_, normalized(direction) * (speed * static_cast<float>(deltaSeconds)));
@@ -106,10 +149,24 @@ void AFTERLIGHTGame::render(Renderer& renderer, float interpolation) {
                     {355.0F - camera.x, 145.0F - camera.y}, StoneLight);
   renderer.fillRect({391.0F - camera.x, 241.0F - camera.y, 3, 3}, {255, 220, 148, 255});
   renderer.fillRect({691.0F - camera.x, 286.0F - camera.y, 3, 3}, {255, 220, 148, 255});
+
+  if (playerNearMorrow() && !dialogueOpen_) {
+    renderer.fillRect({142, 228, 196, 20}, {8, 12, 17, 220});
+    renderer.drawText({151, 234}, "E  TALK TO MORROW", UIText);
+  }
+
+  if (dialogueOpen_) {
+    renderer.fillRect({12, 207, 456, 52}, {7, 10, 15, 242});
+    renderer.drawRect({12, 207, 456, 52}, UIFrame);
+    renderer.drawText({24, 220}, MorrowDialogue[dialogueLine_], UIText);
+    renderer.drawText({24, 241}, "E / ENTER  -  CONTINUE", {177, 168, 149, 255});
+  }
 }
 
 void AFTERLIGHTGame::shutdown() {
   playerId_ = 0;
+  morrowId_ = 0;
+  dialogueOpen_ = false;
 }
 
 } // namespace afterlight
